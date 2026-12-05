@@ -7,7 +7,12 @@ import {
   type PropertyRecord,
 } from "@/lib/properties/schema";
 import { filterProperties } from "@/lib/properties/filter";
+import {
+  SponsorCandidateListSchema,
+  type SponsorCandidate,
+} from "@/lib/sponsors/select-sponsor";
 import PropertyCard from "@/components/PropertyCard";
+import SponsoredPropertyPlacement from "@/components/SponsoredPropertyPlacement";
 import SearchFilters from "@/components/SearchFilters";
 import type { PropertySearchFilters } from "@/types";
 
@@ -15,7 +20,12 @@ type ListingState =
   | { status: "loading" }
   | { status: "error" }
   | { status: "empty" }
-  | { status: "ready"; properties: PropertyRecord[] };
+  | {
+      status: "ready";
+      properties: PropertyRecord[];
+      sponsorCandidates: SponsorCandidate[] | null;
+      selectionTime: string;
+    };
 
 export default function ListingsExplorer() {
   const [attempt, setAttempt] = useState(0);
@@ -49,9 +59,46 @@ export default function ListingsExplorer() {
           return;
         }
 
-        setState(validated.data.length === 0
-          ? { status: "empty" }
-          : { status: "ready", properties: validated.data });
+        if (validated.data.length === 0) {
+          setState({ status: "empty" });
+          return;
+        }
+
+        let sponsorCandidates: SponsorCandidate[] | null = [];
+        const zipCodes = [...new Set(validated.data.map((property) => property.zip_code))];
+        try {
+          const query = new URLSearchParams({ zip_codes: zipCodes.join(",") });
+          const sponsorResponse = await fetch(`/api/sponsors/placements?${query}`, {
+            cache: "no-store",
+            signal: controller.signal,
+          });
+          if (!sponsorResponse.ok) {
+            throw new Error(`Sponsor placement request failed with ${sponsorResponse.status}.`);
+          }
+
+          const sponsorPayload: unknown = await sponsorResponse.json();
+          const sponsorResult = SponsorCandidateListSchema.safeParse(sponsorPayload);
+          if (!sponsorResult.success) {
+            throw new Error("Sponsor placement response did not match its contract.");
+          }
+          sponsorCandidates = sponsorResult.data;
+        } catch (error) {
+          if (controller.signal.aborted) {
+            return;
+          }
+          console.error("Contextual sponsor placements could not be loaded.", error);
+          sponsorCandidates = null;
+        }
+
+        const selectionTime = new Date().toISOString();
+        if (!controller.signal.aborted) {
+          setState({
+            status: "ready",
+            properties: validated.data,
+            sponsorCandidates,
+            selectionTime,
+          });
+        }
       } catch {
         if (!controller.signal.aborted) {
           setState({ status: "error" });
@@ -107,6 +154,11 @@ export default function ListingsExplorer() {
             {properties.map((property) => (
               <li key={property.property_id}>
                 <PropertyCard property={property} />
+                <SponsoredPropertyPlacement
+                  candidates={state.sponsorCandidates}
+                  property={property}
+                  selectionTime={state.selectionTime}
+                />
               </li>
             ))}
           </ul>

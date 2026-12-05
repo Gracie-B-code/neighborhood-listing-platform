@@ -184,6 +184,31 @@ values
   )
 on conflict (id) do nothing;
 
+insert into public.sponsor_campaigns (
+  id, sponsor_id, placement, approval_status, is_active, starts_at, ends_at,
+  primary_zip_code, coverage_zip_codes, priority, internal_notes
+)
+values
+  (
+    'd1111111-1111-4111-8111-111111111111',
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    'property_listing', 'approved', true, now() - interval '1 day', now() + interval '30 days',
+    '90001', array['90001', '90002'], 10, 'Synthetic internal note; never exposed publicly.'
+  ),
+  (
+    'd2222222-2222-4222-8222-222222222222',
+    'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',
+    'property_listing', 'approved', true, now() - interval '1 day', now() + interval '30 days',
+    '97034', array['97034', '97036'], 10, null
+  ),
+  (
+    'd3333333-3333-4333-8333-333333333333',
+    'cccccccc-cccc-4ccc-8ccc-cccccccccccc',
+    'property_listing', 'approved', true, now() - interval '1 day', now() + interval '30 days',
+    '98001', array['98001'], 100, 'Campaign belongs to a sponsor pending approval.'
+  )
+on conflict (id) do nothing;
+
 insert into public.property_sponsors (property_id, sponsor_id, created_by, status, reviewed_at)
 values (
   '11111111-1111-4111-8111-111111111111',

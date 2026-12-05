@@ -1,4 +1,5 @@
 import type { PropertyRecord } from "@/lib/properties/schema";
+import type { SponsorCandidate } from "@/lib/sponsors/select-sponsor";
 import type { ServiceRecord } from "@/schemas/service";
 import type { Sponsor } from "@/types";
 
@@ -85,5 +86,42 @@ export const demoSponsors: Sponsor[] = [
     category: "Community",
     website_url: "https://garden-coop.example.invalid",
     claims: ["Synthetic sponsor example"],
+  },
+];
+
+export const demoSponsorCampaigns: SponsorCandidate[] = [
+  {
+    campaign_id: "d1111111-1111-4111-8111-111111111111",
+    sponsor_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+    name: "Fictional Oak Market",
+    category: "Grocery",
+    website_url: "https://oak-market.example.invalid",
+    claims: ["Synthetic sponsor example"],
+    sponsor_status: "active",
+    approval_status: "approved",
+    is_active: true,
+    placement: "property_listing",
+    starts_at: "2026-01-01T00:00:00.000Z",
+    ends_at: "2099-01-01T00:00:00.000Z",
+    primary_zip_code: "90001",
+    coverage_zip_codes: ["90001", "90002"],
+    priority: 10,
+  },
+  {
+    campaign_id: "d2222222-2222-4222-8222-222222222222",
+    sponsor_id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+    name: "Imaginary Garden Co-op",
+    category: "Community",
+    website_url: "https://garden-coop.example.invalid",
+    claims: ["Synthetic sponsor example"],
+    sponsor_status: "active",
+    approval_status: "approved",
+    is_active: true,
+    placement: "property_listing",
+    starts_at: "2026-01-01T00:00:00.000Z",
+    ends_at: "2099-01-01T00:00:00.000Z",
+    primary_zip_code: "97034",
+    coverage_zip_codes: ["97034", "97036"],
+    priority: 10,
   },
 ];

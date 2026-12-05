@@ -19,11 +19,9 @@ export default function SponsorBanner({ sponsor }: SponsorBannerProps) {
       </div>
       {sponsor.website_url && (
         <a
-          aria-label={`Visit ${sponsor.name} website (opens in a new tab)`}
+          aria-label={`Visit ${sponsor.name} website`}
           className="mt-4 inline-flex min-h-11 items-center self-start rounded-md px-2 font-semibold text-amber-950 underline decoration-2 underline-offset-4 hover:text-amber-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-900"
-          href={sponsor.website_url}
-          rel="noopener noreferrer"
-          target="_blank"
+          href={`/api/sponsors/redirect/${sponsor.sponsor_id}`}
         >
           Visit website
         </a>
