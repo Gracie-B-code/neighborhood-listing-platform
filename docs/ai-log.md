@@ -20,3 +20,25 @@
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **ChatGPT & Gemini** | Explain Next.js App Router vs Pages Router and Tailwind CSS for plain-language comparison. | Plain language breakdown of server/client components and utility-first styling. | Overly complex microservices architecture proposals. | Verified local conceptual understanding against project requirements. | `(Initial setup)` |
 | **Google AI Studio** ("App Shell Architect") | Scaffold file structure and initial React/Tailwind app shell with accessible cards for listings, sponsors, and voice help. | Semantic HTML structure (`<main>`, `<section>`, `<article>`), Tailwind grid layout, and accessible headings. | Non-semantic `<div>` soup without ARIA labeling or responsive grid rules. | `npm run lint` and `npm run build` passed with zero errors. | `feat: initialize Next.js app shell with feature cards and AI log` |
+
+---
+
+## Current Lab 3–5 implementation session
+
+The earlier entries above are preserved as historical project records and were not independently verified during this session.
+
+| Tool/model | Prompt summary | Output used | Output rejected or pending | Verification | Commit |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| Copilot SDK in VS Code (model identity not surfaced) | Audit the current repository against the supplied Labs 3–5 requirements, preserve prior work and attribution, implement missing local work, and do not invent external evidence. | Reused the existing Lab 3–5 implementation on this repository's `origin/exam/services-booking-eval` branch; corrected the optional `address_line_2` mismatch between the Zod create input and database RPC, and added regression checks. | No other repository was used. No AI Studio, Gemini, participant, partner, or instructor output is claimed; those activities remain pending. | `npm test` passed (6 tests); `npm run lint`, `npm run typecheck`, and `npm run build` passed. Docker Desktop was installed per-user from Docker's signed official installer. Local `supabase db reset` succeeded; `supabase test db` passed all 16 tests. With local configuration, `GET /api/properties` returned HTTP 200 and one approved synthetic record; the home page returned HTTP 200. The earlier unconfigured 503 check was a separate run. | None; changes remain uncommitted on `feature/database`. |
+
+---
+
+## Stakeholder Discovery Package (2026-11-02)
+
+See [discovery-package.md](./discovery-package.md). The package is a planning draft based on the project brief and current landing-page copy; no stakeholder interview, outreach, or approval is claimed.
+
+| Tool | Prompt | Output used | Output rejected / pending | Verification | Commit |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **ChatGPT** | “Using only the project description and repository facts provided, draft neutral discovery questions for property professionals and local sponsors. Separate known facts from assumptions. Do not invent interview findings; identify what needs stakeholder confirmation.” | Neutral question topics and separation of interface copy from verified evidence. | Unsupported claims about stakeholder needs, implemented features, and success metrics. | Compared against the assignment topics and repository landing-page copy; no interview evidence was supplied. | Pending |
+| **Gemini** | “Review this de-identified discovery guide for leading, double-barreled, or privacy-invasive questions. Suggest neutral alternatives. Do not infer stakeholder preferences.” | Pending; review has not been run. | No output claimed. | Pending. | Pending |
+| **Google AI Studio** | “Convert these de-identified interview notes into themes, uncertainties, and candidate requirements. Quote no more than necessary. Mark every inference as an inference and list questions that require stakeholder confirmation.” | Pending; no source notes exist yet. | No output claimed. | Pending notes and line-by-line comparison. | Pending |
