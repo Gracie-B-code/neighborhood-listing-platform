@@ -163,5 +163,5 @@ represented as received.
 
 ## Commit record
 
-Implementation and this policy/test record are intended for the Lab 6 feature
-branch. The commit hash will be recorded after the changes are committed.
+Implementation commit: `5e85b70` (`lab 6: add contextual sponsor placements`).
+The partner's evidence/review contribution and PR are still pending.
