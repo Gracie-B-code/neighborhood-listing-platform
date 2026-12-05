@@ -1,4 +1,5 @@
 import type { PropertyRecord } from "@/lib/properties/schema";
+import type { ServiceRecord } from "@/schemas/service";
 import type { Sponsor } from "@/types";
 
 export const demoProperties: PropertyRecord[] = [
@@ -49,6 +50,24 @@ export const demoProperties: PropertyRecord[] = [
     square_feet: 2200,
     amenities: ["gym", "yard"],
     local_sponsors: [],
+  },
+];
+
+export const demoServices: ServiceRecord[] = [
+  {
+    id: "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
+    title: "Fictional home repair",
+    description: "Synthetic approved service used for local API and authorization tests.",
+    category: "home_repair",
+    city: "Sampleton",
+    state: "CA",
+    zip_code: "90001",
+    rate_amount: 75,
+    currency: "USD",
+    rate_unit: "hour",
+    duration_minutes: 60,
+    coverage_radius_miles: 15,
+    created_at: "2026-11-07T20:28:54.656231+00:00",
   },
 ];
 

@@ -1,12 +1,12 @@
 begin;
 
-select plan(16);
+select plan(26);
 
 set local role anon;
 select set_config('request.jwt.claim.role', 'anon', true);
 select is(
   (select count(id)::integer from public.properties),
-  1,
+  3,
   'anonymous users see approved properties only'
 );
 select is(
@@ -25,6 +25,12 @@ select throws_ok(
   '42501',
   null,
   'anonymous users cannot create properties'
+);
+select throws_ok(
+  $$select count(*) from public.inquiries$$,
+  '42501',
+  null,
+  'anonymous users cannot read private inquiries'
 );
 reset role;
 
@@ -80,6 +86,14 @@ select throws_ok(
   null,
   'member cannot assign themselves administrator role'
 );
+update public.sponsors
+set name = 'Unauthorized Sponsor Change'
+where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+select is(
+  (select name from public.sponsors where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  'Fictional Oak Market',
+  'owner cannot change another owner sponsor'
+);
 select ok(
   public.create_property_with_sponsors(
     '{
@@ -98,6 +112,29 @@ select ok(
     }'::jsonb
   ) is not null,
   'property submission accepts omitted optional address_line_2'
+);
+update public.properties
+set street_address = '100 Revised Example Lane'
+where id = '11111111-1111-4111-8111-111111111111';
+select is(
+  (select status from public.properties where id = '11111111-1111-4111-8111-111111111111'),
+  'pending',
+  'editing an approved property returns it to review'
+);
+reset role;
+
+set local role service_role;
+select is(
+  (select count(*)::integer from public.property_revisions
+   where property_id = '11111111-1111-4111-8111-111111111111'),
+  1,
+  'approved property edit stores one private revision'
+);
+select is(
+  (select approved_snapshot ->> 'street_address' from public.property_revisions
+   where property_id = '11111111-1111-4111-8111-111111111111'),
+  '100 Example Lane',
+  'property revision preserves the prior approved address'
 );
 reset role;
 
@@ -119,6 +156,43 @@ select is(
   1,
   'inquiry author can read their own inquiry'
 );
+select throws_ok(
+  $$update public.sponsors set status = 'active'
+    where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'$$,
+  '42501',
+  null,
+  'sponsor owner cannot approve their own sponsor'
+);
+select throws_ok(
+  $$update public.inquiries set status = 'closed'
+    where id = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee'$$,
+  '42501',
+  null,
+  'inquiry author cannot change review status'
+);
+update public.sponsors
+set name = 'Revised Fictional Oak Market'
+where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+select is(
+  (select status from public.sponsors where id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  'pending',
+  'editing an active sponsor returns it to review'
+);
+reset role;
+
+set local role service_role;
+select is(
+  (select count(*)::integer from public.sponsor_revisions
+   where sponsor_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  1,
+  'active sponsor edit stores one private revision'
+);
+select is(
+  (select approved_snapshot ->> 'name' from public.sponsor_revisions
+   where sponsor_id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'),
+  'Fictional Oak Market',
+  'sponsor revision preserves the prior approved name'
+);
 reset role;
 
 set local role authenticated;
@@ -131,7 +205,7 @@ select set_config(
 );
 select is(
   (select count(id)::integer from public.properties),
-  4,
+  6,
   'administrator can read all properties through the admin policy'
 );
 reset role;
