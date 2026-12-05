@@ -99,11 +99,12 @@ where campaign.placement = 'property_listing'
   and campaign.coverage_zip_codes && array['90001', '97036']::text[];
 ```
 
-The local Supabase database was unavailable during this implementation pass,
-so no live query plan or pgTAP result is claimed. If a local plan shows a
-material scan cost at the expected campaign volume, evaluate a GIN index on
-`coverage_zip_codes` and a B-tree index for the campaign status/date filters,
-then rerun the plan before adding either.
+The query was run against the local synthetic database. The plan used a
+sequential scan of the tiny campaign table (two qualifying rows) and an index
+scan using `sponsors_public_status_name_idx`; execution time was 0.081 ms.
+This sample does not justify adding a GIN or campaign-filter index. RLS
+overhead was not measured: the Supabase CLI's read-only query path rejected
+`SET ROLE anon`; the pgTAP tests below verify the relevant RLS behavior.
 
 ## Verification completed
 
@@ -118,8 +119,16 @@ then rerun the plan before adding either.
 - Browser inspection showed the exact-match sponsor, configured-coverage
   sponsor, and house-message fallback adjacent to the three demo properties,
   with **Sponsored** disclosure on each sponsor card.
-- Docker was unavailable, so the Supabase pgTAP suite and the EXPLAIN plan
-  remain pending local-database verification.
+- `npx.cmd --yes supabase test db` passed all 56 pgTAP tests across the property,
+  services/bookings, and sponsor-campaign suites.
+- With `DEMO_MODE=false` and the local Supabase API configured, the homepage,
+  property API, and sponsor API returned HTTP 200. The placements API returned
+  the two expected campaign IDs without `internal_notes`; impression insertion
+  returned HTTP 204 and the stored-sponsor redirect returned HTTP 302.
+- Browser inspection against local Supabase showed the two eligible sponsors
+  and neighborhood-message fallback adjacent to the three synthetic properties.
+- The local EXPLAIN plan is described above. RLS overhead was not measured, and
+  no additional indexes were added.
 
 ## Adversarial review record
 
@@ -155,11 +164,10 @@ represented as received.
 - Review the sponsor disclosure and fallback copy for clarity/accessibility.
 - If using ChatGPT or Gemini, use only the abstract prompt above; record actual
   outputs, rejected suggestions, and tests used to verify accepted findings.
-- Start the disposable Supabase stack, run `npx.cmd --yes supabase test db`,
-  execute the documented EXPLAIN plan, and record results before claiming
-  database/performance verification.
-- Add the evidence/review contribution in the partner's own attributable
-  commit, then open the PR against `main`.
+- Complete the pair-lab walkthrough and review, adding the contribution in the
+  partner's own attributable commit.
+- Open the PR against `main`, including the policy rules and verification
+  evidence recorded above.
 
 ## Commit record
 
