@@ -98,3 +98,12 @@ and [source-traced backlog](docs/lab4/backlog.md). All interviews are explicitly
 simulated; the package is an assisted starter, not real stakeholder research or
 completed teammate work. Claude/Gemini responses are preserved; the required
 Studio summary and team decisions/reviews remain pending. No outreach occurred.
+
+
+## Lab 8 — midterm integration, deployment and demonstration
+
+See the [Lab 8 release package](docs/lab8/README.md), [release checklist](docs/lab8/release-checklist.md),
+and [CI workflow](.github/workflows/ci.yml). Eric Juarez owns execution of the
+six required happy/failure scenarios; Vanessa Palomera owns the evidence, risk
+and blocker review. This branch is not merged into `main`, and no deployment or
+release claim is made until the team supplies attributable evidence.
