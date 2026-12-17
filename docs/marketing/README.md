@@ -9,6 +9,7 @@ campaign results are represented as real.
 - [Outbound outreach sequences](outreach-sequences.md)
 - [Demo and onboarding playbook](demo-onboarding.md)
 - [Retention and reporting](reporting.md)
+- [Simulated evidence record](simulated-evidence.md)
 - [Placeholder sponsor preview](assets/sponsor-preview.svg)
 
 ## Commercial offers
