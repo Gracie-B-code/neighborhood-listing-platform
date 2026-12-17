@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="420" viewBox="0 0 1200 420" role="img" aria-labelledby="title desc">
+  <title id="title">Fictional sponsor placement preview</title>
+  <desc id="desc">A labeled mockup, not a live partner placement or campaign result.</desc>
+  <rect width="1200" height="420" fill="#f8fafc"/>
+  <rect x="40" y="36" width="1120" height="348" rx="18" fill="#fff" stroke="#94a3b8" stroke-width="3"/>
+  <rect x="40" y="36" width="1120" height="52" rx="18" fill="#fde68a"/>
+  <text x="70" y="70" font-family="Arial, sans-serif" font-size="24" font-weight="700" fill="#78350f">PLACEHOLDER - NOT A LIVE SPONSOR</text>
+  <rect x="80" y="125" width="170" height="170" rx="12" fill="#e2e8f0"/>
+  <text x="165" y="214" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" fill="#475569">LOGO</text>
+  <text x="290" y="170" font-family="Arial, sans-serif" font-size="34" font-weight="700" fill="#0f172a">Fictional lending offer</text>
+  <text x="290" y="220" font-family="Arial, sans-serif" font-size="22" fill="#334155">60-character headline area (verify in live UI)</text>
+  <rect x="290" y="260" width="230" height="52" rx="8" fill="#115e59"/>
+  <text x="405" y="294" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="700" fill="#fff">Learn more</text>
+</svg>
