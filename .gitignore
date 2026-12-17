@@ -2,6 +2,9 @@
 
 # dependencies
 /node_modules/
+/client/node_modules/
+/server/node_modules/
+/pgdata/
 /.pnp
 .pnp.*
 .yarn/*
@@ -17,6 +20,8 @@
 /.next/
 /out/
 /dist/
+/client/dist/
+/server/dist/
 
 # production
 /build
