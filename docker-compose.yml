@@ -32,6 +32,7 @@ services:
     environment:
       PORT: ${PORT}
       DATABASE_URL: ${DATABASE_URL}
+      FRONTEND_URL: ${FRONTEND_URL}
     ports:
       - "${PORT}:${PORT}"
     volumes:

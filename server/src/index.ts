@@ -1,13 +1,50 @@
 import 'dotenv/config';
 import express, { Request, Response } from 'express';
 import cors from 'cors';
+import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
 import { Pool } from 'pg';
 
 const app = express();
 const port = process.env.PORT || 5000;
 
-app.use(cors());
-app.use(express.json());
+app.use(helmet());
+
+const allowedOrigin = process.env.FRONTEND_URL || 'http://localhost:3000';
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || origin === allowedOrigin) {
+        callback(null, true);
+      } else {
+        callback(new Error(`CORS Policy Block: Origin ${origin} is not allowed`));
+      }
+    },
+    methods: ['GET', 'POST'],
+    allowedHeaders: ['Content-Type', 'Authorization'],
+  }),
+);
+
+app.use(express.json({ limit: '10kb' }));
+
+const publicApiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 100,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many requests from this IP. Please try again in 15 minutes.' },
+});
+
+const strictActionLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Rate limit exceeded for this action. Try again in 1 hour.' },
+});
+
+void strictActionLimiter;
+app.use('/api/', publicApiLimiter);
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
@@ -23,19 +60,32 @@ app.get('/health', async (_req: Request, res: Response) => {
 });
 
 app.get('/api/properties', async (req: Request, res: Response) => {
+  const ALLOWED_PROPERTY_TYPES = ['all', 'single-family', 'condo', 'townhouse'];
   const { minPrice, propertyType } = req.query;
   let query = 'SELECT * FROM properties WHERE 1=1';
-  const values: unknown[] = [];
+  const values: (number | string)[] = [];
 
-  if (minPrice) {
-    values.push(Number(minPrice));
+  if (minPrice !== undefined && minPrice !== '') {
+    const parsedPrice = Number(minPrice);
+    if (!Number.isInteger(parsedPrice) || parsedPrice < 0 || parsedPrice > 100000000) {
+      return res.status(400).json({ error: 'Invalid minPrice parameter.' });
+    }
+    values.push(parsedPrice);
     query += ` AND price >= $${values.length}`;
   }
 
-  if (propertyType && propertyType !== 'all') {
-    values.push(propertyType);
-    query += ` AND property_type = $${values.length}`;
+  if (propertyType !== undefined && propertyType !== '') {
+    const typeStr = String(propertyType).toLowerCase();
+    if (!ALLOWED_PROPERTY_TYPES.includes(typeStr)) {
+      return res.status(400).json({ error: 'Invalid propertyType parameter.' });
+    }
+    if (typeStr !== 'all') {
+      values.push(typeStr);
+      query += ` AND property_type = $${values.length}`;
+    }
   }
+
+  query += ' LIMIT 50';
 
   try {
     const result = await pool.query(query, values);
