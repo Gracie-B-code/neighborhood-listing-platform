@@ -4,6 +4,7 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import { Pool } from 'pg';
+import { syncQueue } from './ingestion/syncWorker';
 
 const app = express();
 const port = process.env.PORT || 5000;
@@ -43,8 +44,17 @@ const strictActionLimiter = rateLimit({
   message: { error: 'Rate limit exceeded for this action. Try again in 1 hour.' },
 });
 
-void strictActionLimiter;
 app.use('/api/', publicApiLimiter);
+
+app.post('/api/admin/trigger-sync', strictActionLimiter, async (_req: Request, res: Response) => {
+  const adminKey = _req.headers['x-admin-api-key'];
+  if (!process.env.ADMIN_API_KEY || adminKey !== process.env.ADMIN_API_KEY) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  const job = await syncQueue.add('manual-reso-sync', { triggeredBy: 'admin' });
+  res.json({ message: 'Sync queued', jobId: job.id });
+});
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
